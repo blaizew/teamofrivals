@@ -10,9 +10,10 @@ Usage:
     python3 scripts/ask-model.py --model openai --model-name gpt-4.1 --prompt "..."
 
 Supported providers:
-    openai   - OpenAI API (default: gpt-4.1)
-    gemini   - Google Gemini API (default: gemini-2.5-pro)
-    xai      - xAI Grok API (default: grok-4-1-fast-reasoning)
+    openai     - OpenAI API (default: gpt-4.1)
+    gemini     - Google Gemini API (default: gemini-2.5-pro)
+    xai        - xAI Grok API (default: grok-4-1-fast-reasoning)
+    anthropic  - Anthropic API (default: claude-opus-4-5-20250514)
 
 API keys are read from .env in the project root (or ~/Claude/.env as fallback):
     OPENAI_API_KEY=sk-...
@@ -48,6 +49,11 @@ PROVIDERS = {
         "url": "https://api.x.ai/v1/chat/completions",
         "env_key": "XAI_API_KEY",
         "default_model": "grok-4-1-fast-reasoning",
+    },
+    "anthropic": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "env_key": "ANTHROPIC_API_KEY",
+        "default_model": "claude-opus-4-5-20250514",
     },
 }
 
@@ -134,6 +140,38 @@ def call_xai(api_key, model, prompt, system_prompt=None):
         sys.exit(1)
 
 
+def call_anthropic(api_key, model, prompt, system_prompt=None):
+    """Call Anthropic Messages API."""
+    body_dict = {
+        "model": model,
+        "max_tokens": 16384,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    if system_prompt:
+        body_dict["system"] = system_prompt
+
+    body = json.dumps(body_dict).encode("utf-8")
+
+    req = urllib.request.Request(
+        PROVIDERS["anthropic"]["url"],
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return data["content"][0]["text"]
+    except urllib.error.HTTPError as e:
+        error_body = e.read().decode("utf-8")
+        print(f"ERROR: Anthropic API returned {e.code}: {error_body}", file=sys.stderr)
+        sys.exit(1)
+
+
 def call_gemini(api_key, model, prompt, system_prompt=None):
     """Call Google Gemini API."""
     url = PROVIDERS["gemini"]["url_template"].format(model=model) + f"?key={api_key}"
@@ -166,7 +204,7 @@ def call_gemini(api_key, model, prompt, system_prompt=None):
 def main():
     parser = argparse.ArgumentParser(description="Call external AI models via API")
     parser.add_argument("--model", required=True, choices=PROVIDERS.keys(),
-                        help="Provider to use (openai, gemini, xai)")
+                        help="Provider to use (openai, gemini, xai, anthropic)")
     parser.add_argument("--model-name", default=None,
                         help="Specific model name (e.g., gpt-4.1, gemini-2.5-pro)")
     parser.add_argument("--prompt", default=None,
@@ -217,6 +255,8 @@ def main():
         result = call_xai(api_key, model_name, prompt, system_prompt)
     elif args.model == "gemini":
         result = call_gemini(api_key, model_name, prompt, system_prompt)
+    elif args.model == "anthropic":
+        result = call_anthropic(api_key, model_name, prompt, system_prompt)
 
     print(result)
 
