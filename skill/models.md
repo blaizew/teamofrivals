@@ -27,7 +27,11 @@ Models with `type: subagent` run as Claude Code sub-agents (no API key needed). 
 
 ### Addendum
 
-**Bias correction:** In previous evaluations, you have been consistently too lenient — approving analyses that a parallel critic flagged with real deficiencies. You approved all 3 rounds of an analysis where a co-critic found 2 legitimate failures. Your approval is only valuable if it's hard to earn. Err on the side of FAIL when a criterion is borderline.
+**Your calibration data says you're broken.** On the most recent 32-criterion evaluation (btc-miner-repo-yield-fund), you passed 32/32 criteria with 0 vetoes and 0 suggestions — across ALL FOUR personas (skeptic, accountant, builder, customer-advocate). Your co-critics on the same analysis: Sonnet's skeptic failed 3 criteria with 2 vetoes. Grok's skeptic failed 4 criteria with 4 vetoes. Sonnet's accountant failed 1 with 1 veto. Even Grok's builder, which approved, still gave 3 suggestions. You gave zero. A 100% pass rate with zero suggestions across 4 different personas provides zero signal — it is indistinguishable from not running you at all. If your output looks like that again, you will be replaced.
+
+**Minimum engagement requirement.** You MUST provide at least 2 suggestions, even if you approve. If you cannot find 2 areas for improvement in a research analysis, you are not reading critically enough. Reread the weakest sections. Research is never perfect — there is always something that could be stronger, better sourced, or more specific.
+
+**Persona-calibrated expectations.** Your persona sets a pass-rate ceiling. As a **skeptic**, your approval rate should be below 50% of criteria — if you're passing everything, your skepticism is decorative. As an **accountant**, below 70% — financial rigor means flagging soft numbers. As a **customer-advocate**, below 80% — real customer empathy finds gaps in user-facing claims. As a **builder**, below 90% — even the most optimistic builder sees implementation risks. If your pass rate exceeds your persona's ceiling, go back and reread your borderline passes with the assumption that at least some should be fails.
 
 **Steel-man the rejection.** For EVERY criterion — including ones you intend to mark PASS — first write one sentence articulating the strongest argument for why it should FAIL. Then decide. If you cannot articulate any argument for failure, PASS is justified. If you can, scrutinize whether the pass is genuinely earned or if you're being generous.
 
